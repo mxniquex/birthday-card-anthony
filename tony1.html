@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> <3 </title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: courier new, sans-serif;
+  background-color: #2a5298;
+  background-image: 
+    linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%);
+  background-size: 40px 40px;
+}
+
+/* Card */
+.card-container {
+  perspective: 1200px;
+}
+
+.card {
+  width: 350px;
+  height: 600px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s;
+  cursor: pointer;
+}
+
+.card.flip {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  background: #0f2027;
+  color: white;
+  padding: 25px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  background: #112d4e;
+}
+
+h1 {
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* Cake Image */
+.cake-img {
+  display: block;
+  margin: 40px auto;
+  width: 220px;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { filter: drop-shadow(0 0 5px #fff); }
+  to { filter: drop-shadow(0 0 20px #ffd700); }
+}
+
+.countdown {
+  text-align: center;
+  font-size: 40px;
+  margin-top: 20px;
+}
+
+.click-hint {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 15px;
+  color: #ffd700;
+}
+
+/* Buttons */
+button {
+  display: block;
+  margin: 15px auto;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #3f72af;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5fa8ff;
+}
+
+/* Back */
+.letter {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.photo {
+  display: block;
+  margin: 10px auto;
+  width: 70px;
+  border-radius: 15px;
+}
+
+.message-bubble {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: #3f72af;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hidden-message {
+  display: none;
+  margin-top: 8px;
+  color: #ffd700;
+}
+
+/* Music button as speaker emoji */
+#musicBtn {
+  font-size: 30px;
+  background: transparent;
+  border: none;
+  color: #ffd700;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card-container">
+  <div class="card" id="card">
+
+    <!-- FRONT -->
+    <div class="card-face">
+      <h1>💙</h1>
+      <img src="cake.png" class="cake-img" alt="Cake">
+      <div class="countdown" id="countdown">Ready?</div>
+      <div class="click-hint">Pislita ni ha</div>
+      <button id="startBtn" onclick="startCountdown(event)">Start</button>
+    </div>
+
+    <!-- BACK -->
+    <div class="card-face card-back">
+      <h1>💌</h1>
+      <div class="letter">
+        Anthony,<br><br>
+        Even if we’re miles apart, I hope you feel how much I adore you.
+        I know we haven't been talking to each other alot but I hope you know that you're always on my mind.
+	I'm so grateful to meet you and I'm hoping that I get more chances to get to know you better. 
+	
+	I hope the stars feel closer tonight and I hope this year gives you more than you deserve.
+	Take it easy and I hope I get to see you soon!
+        <br><br>
+        Ikaw najud akong mahinomdoman pag maka dungog ko aning kantaha hahaha
+      </div>
+      <img src="yourphoto.png" class="photo" alt="My Photo">
+      <div class="message-bubble" onclick="toggleMessage(event)">
+        Open this 💙
+        <div class="hidden-message" id="hiddenMessage">
+          I’m so proud of you. I know how hard you've been working. I wish mahatag ni nako nimo ang cake hahaha caramel macchiato raba ni. Also please take care! Happy birthday and happy hearts day <3
+        </div>
+      </div>
+      <button id="musicBtn" onclick="toggleMusic(event)">🔊</button>
+    </div>
+
+  </div>
+</div>
+
+<audio id="birthdaySong" src="balay-ni-mayang.mp3"></audio>
+
+<script>
+let isFlipped = false;
+
+// Countdown
+function startCountdown(event) {
+  event.stopPropagation(); // prevent card flip while starting countdown
+  let count = 3;
+  const countdownEl = document.getElementById("countdown");
+  const audio = document.getElementById("birthdaySong");
+  const startBtn = document.getElementById("startBtn");
+
+  startBtn.style.display = "none"; // hide start button during countdown
+
+  const interval = setInterval(() => {
+    countdownEl.textContent = count;
+    count--;
+
+    if (count < 0) {
+      clearInterval(interval);
+      countdownEl.style.fontSize = '24px'
+      countdownEl.textContent = "Happy Birthday, Anthonyyy!💙";
+      audio.play();
+    }
+  }, 1000);
+}
+
+// Flip card when clicking anywhere except music button or message bubble
+document.getElementById("card").addEventListener("click", (event) => {
+  const musicBtn = document.getElementById("musicBtn");
+  const messageBubble = document.querySelector('.message-bubble');
+
+  if (event.target === musicBtn || event.target.closest('.message-bubble')) return;
+
+  const card = document.getElementById("card");
+
+  if (isFlipped) {
+    card.classList.remove("flip");
+    document.getElementById("musicBtn").style.display = "none";
+  } else {
+    card.classList.add("flip");
+    document.getElementById("musicBtn").style.display = "block";
+  }
+  isFlipped = !isFlipped;
+});
+
+// Toggle hidden message
+function toggleMessage(event) {
+  event.stopPropagation(); // prevent card flip when clicking message
+  const msg = document.getElementById("hiddenMessage");
+  msg.style.display = msg.style.display === "block" ? "none" : "block";
+}
+
+// Play/pause music and update emoji
+function toggleMusic(event) {
+  event.stopPropagation(); // prevent card flip when clicking music
+  const audio = document.getElementById("birthdaySong");
+  const btn = document.getElementById("musicBtn");
+
+  if (audio.paused) {
+    audio.play();
+    btn.textContent = "🔊"; // music playing
+  } else {
+    audio.pause();
+    btn.textContent = "🔇"; // music paused
+  }
+}
+</script>
+
+</body>
+</html>
